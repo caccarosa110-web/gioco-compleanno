@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Buon compleanno 🎂</title>
+
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+
+        body {
+
+            margin: 0;
+
+            min-height: 100vh;
+
+            background-color: #111;
+
+            color: white;
+
+            font-family: Arial, sans-serif;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            padding: 20px;
+
+        }
+
+
+        .contenitore {
+
+            width: 100%;
+
+            max-width: 450px;
+
+            background-color: #1c1c1c;
+
+            padding: 30px;
+
+            border-radius: 20px;
+
+            text-align: center;
+
+        }
+
+
+        button {
+
+            width: 100%;
+
+            padding: 16px;
+
+            margin-top: 10px;
+
+            border: none;
+
+            border-radius: 12px;
+
+            font-size: 18px;
+
+            cursor: pointer;
+
+        }
+
+
+        .btn-principale {
+
+            background-color: white;
+
+            color: black;
+
+            font-weight: bold;
+
+        }
+
+
+        .btn-risposta {
+
+            background-color: #333;
+
+            color: white;
+
+        }
+
+
+        .nascosto {
+
+            display: none;
+
+        }
+
+
+        #progressione {
+
+            color: #aaa;
+
+            margin-bottom: 20px;
+
+        }
+
+
+        #domanda {
+
+            font-size: 26px;
+
+            line-height: 1.4;
+
+        }
+
+
+
+        /* SCHERMATA GIUSTO / SBAGLIATO */
+
+        #overlayFeedback {
+
+            display: none;
+
+            position: fixed;
+
+            top: 0;
+
+            left: 0;
+
+            width: 100%;
+
+            height: 100%;
+
+            background-color: rgba(0, 0, 0, 0.95);
+
+            justify-content: center;
+
+            align-items: center;
+
+            z-index: 1000;
+
+        }
+
+
+        #letteraGigante {
+
+            font-size: 150px;
+
+            font-weight: bold;
+
+        }
+
+
+        #immagineNo {
+
+            width: 80%;
+
+            max-width: 300px;
+
+            border-radius: 20px;
+
+        }
+
+
+        #testoNo {
+
+            font-size: 70px;
+
+            font-weight: bold;
+
+            margin-top: 20px;
+
+        }
+
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="contenitore">
+
+
+    <!-- SCHERMATA INIZIALE -->
+
+    <div id="schermataIniziale">
+
+        <h1>🎂 Buon compleanno</h1>
+
+        <p>
+            Vediamo quanto ti ricordi...
+        </p>
+
+        <button
+            class="btn-principale"
+            onclick="iniziaGioco()">
+
+            INIZIA
+
+        </button>
+
+    </div>
+
+
+
+    <!-- SCHERMATA DOMANDA -->
+
+    <div
+        id="schermataGioco"
+        class="nascosto">
+
+        <div id="progressione"></div>
+
+        <h2 id="domanda"></h2>
+
+        <div id="risposte"></div>
+
+    </div>
+
+
+</div>
+
+
+
+<!-- SCHERMATA CHE COMPARE SOPRA TUTTO -->
+
+<div id="overlayFeedback">
+
+
+    <!-- RISPOSTA GIUSTA -->
+
+    <div
+        id="feedbackGiusto"
+        class="nascosto">
+
+        <div id="letteraGigante">
+            G
+        </div>
+
+    </div>
+
+
+
+    <!-- RISPOSTA SBAGLIATA -->
+
+    <div
+        id="feedbackSbagliato"
+        class="nascosto">
+
+        <img
+            id="immagineNo"
+            src="img/no1.jpg">
+
+        <div id="testoNo">
+            NOPE
+        </div>
+
+    </div>
+
+
+</div>
+
+
+
+<!-- AUDIO NOPE -->
+
+<audio
+    id="audioNope"
+    src="audio/nope.mp3">
+</audio>
+
+<!-- MUSICA DI SOTTOFONDO -->
+<audio
+    id="musicaSottofondo"
+    src="audio/milionario.mp3"
+    loop
+    preload="auto">
+</audio>
+
+
+
+<script>
+
+/* =========================
+   IMMAGINI
+   ========================= */
+
+const immaginiNo = [
+    "img/no1.jpg",
+    "img/no2.jpg",
+    "img/no3.jpg",
+    "img/no4.jpg",
+    "img/no5.jpg"
+];
+
+/* =========================
+   DOMANDE
+   ========================= */
+
+const domande = [
+	
+
+	//DOMANDA 1
+    {
+
+        lettera: "G",
+
+        domanda:
+        "Riscaldiamoci un po:<br><br>Chi è il più bello del gruppo?",
+
+        risposte: [
+            "Matteo",
+            "Emanuele",
+            "Simone",
+            "Mattex"
+        ],
+
+        corretta: "Emanuele",
+
+        speciale: true
+
+    },
+
+	//DOMANDA 2
+    {
+
+        lettera: "U",
+
+        domanda:
+        "Ti ricordi quale canzone ti feci ascoltare la prima volta che ci siamo incontrati?",
+
+        risposte: [
+            "Ruggero de I Timidi - Timidamente io",
+            "Carlo Martello ritorno dalla battaglia di Poitiers - Paolo Villaggio",
+            "Caruso - Lucio Dalla",
+            "Who Will Know - 鷺巣 詩郎"
+        ],
+
+        corretta: "Ruggero de I Timidi - Timidamente io",
+
+    },
+
+	//DOMANDA 3
+    {
+
+        lettera: "A",
+
+        domanda:
+        "Quale problema ha avuto Milly a Noto Antica",
+
+        risposte: [
+            "E' stata picchiata dal fidanzato e poi ha lasciato a noi il compito di riportarla a casa",
+            "Ivan Peppe ha allungato le mani su di lei",
+            "E' rimasta scalza",
+            "E' caduta sulla griglia"
+        ],
+
+        corretta: "E' rimasta scalza",
+
+    },
+
+	//DOMANDA 4
+    {
+
+        lettera: "R",
+
+        domanda:
+        "A quale di questi incidenti sei riuscito a scampare?",
+
+        risposte: [
+            "9/11",
+            "Stavi per prendere un bel muretto al Dafne",
+            "Una volta hai insistito nel nel guidare la Costa Concordia",
+            "Morto di cacca addosso"
+        ],
+
+        corretta: "Stavi per prendere un bel muretto al Dafne",
+
+    },
+	//DOMANDA 5
+    {
+
+        lettera: "D",
+
+        domanda:
+        "Quale canzone è stata sottofondo di un tornante preso a 70 km/h per andare alla pineta a Noto?",
+
+        risposte: [
+            "Stairway To Heaven - Led Zeppelin",
+            "Clair Obscur: Expedition 33 (Original Soundtrack)",
+            "Oxygen - Simon F. Skies",
+            "Madre Tortura · Richard Benson"
+        ],
+
+        corretta: "Stairway To Heaven - Led Zeppelin",
+
+    },
+	//DOMANDA 6
+    {
+
+        lettera: "A",
+
+        domanda:
+        "A quale celeberrimo personaggio è stata attribuita la seguente espressione:<br><br>'C\'è una sostituzione'?",
+
+        risposte: [
+            "Zio pippo",
+            "Jimi Hendrix",
+            "Napoleone",
+            "Bidella spastica e con movenze leggiadre"
+        ],
+
+        corretta: "Bidella spastica e con movenze leggiadre",
+
+    },
+	//DOMANDA 7
+    {
+
+        lettera: "B",
+
+        domanda:
+        "Con chi si è laureato il figlio del friggitore di patatine del Messinese?",
+
+        risposte: [
+            "Steve Jobs",
+            "Cristian Messina",
+            "Adriano La Vita",
+            "Jasmine la Negra"
+        ],
+
+        corretta: "Jasmine la Negra",
+
+    },
+	//DOMANDA 8
+    {
+
+        lettera: "U",
+
+        domanda:
+        "Cosa hai venduto anni fa?",
+
+        risposte: [
+            "Il nero D'Avola",
+            "Libri delle medie",
+            "Armi per il conflitto Palestina-Israele",
+            "Droga"
+        ],
+
+        corretta: "Libri delle medie",
+
+    },
+	//DOMANDA 9
+    {
+
+        lettera: "S",
+
+        domanda:
+        "Quale oggetto è stato il regalo più assiduo prima della mia comparsa?",
+
+        risposte: [
+            "Dei fottutissimi libri",
+            "A livella",
+            "Roba strafiga (No)",
+            "Strade riempite di sabbia (sinonimo di scarsa civiltà)"
+        ],
+
+        corretta: "Dei fottutissimi libri",
+
+    },
+	//DOMANDA 10
+    {
+
+        lettera: "T",
+
+        domanda:
+        "Come mi ha inculato Damiano?",
+
+        risposte: [
+            "Fisicamente",
+            "Mi ha paragonato fisicamente a Mirco (l'uomo più brutto al mondo levato gli storpi)",
+            "Mi ha fatto pagare la sua pizza e ha anche preteso che gliela tagliassi",
+            "Mi ha estorto i soldi per comprarsi la droga"
+        ],
+
+        corretta: "Mi ha fatto pagare la sua pizza e ha anche preteso che gliela tagliassi",
+
+    },
+	//DOMANDA 11
+    {
+
+        lettera: "A",
+
+        domanda:
+        "Quale sorpresa ci ha riservato la campagna di Vincenzo a Ferragosto?",
+
+        risposte: [
+            "Oscurità più totale per tutta la notte",
+            "Porta del bagno staccata che si doveva utilizzare come un masso per chiudere le caverne",
+            "Vintz che di mattina sceglie di andare a Ortigia per comprare un libro e si stupisce del fatto che sia tutto chiuso",
+            "Tutte e 3"
+        ],
+
+        corretta: "Tutte e 3",
+
+    },
+];
+
+
+
+/* =========================
+   VARIABILI
+   ========================= */
+
+let indiceDomanda = 0;
+
+let punteggio = 0;
+
+let primaDomandaSbagliata = false;
+
+
+
+/* =========================
+   INIZIA IL GIOCO
+   ========================= */
+
+function iniziaGioco() {
+
+    // Avvia la musica di sottofondo dopo il tap su INIZIA
+    const musica = document.getElementById("musicaSottofondo");
+    musica.volume = 0.20;
+    musica.play().catch(function() {
+        console.log("Il browser ha bloccato la riproduzione audio.");
+    });
+
+
+    document
+        .getElementById("schermataIniziale")
+        .classList.add("nascosto");
+
+
+    document
+        .getElementById("schermataGioco")
+        .classList.remove("nascosto");
+
+
+    mostraDomanda();
+
+}
+
+
+
+/* =========================
+   MOSTRA LA DOMANDA
+   ========================= */
+
+function mostraDomanda() {
+
+
+    const domandaCorrente =
+        domande[indiceDomanda];
+
+
+    document
+        .getElementById("progressione")
+        .innerText =
+        "Domanda " +
+        (indiceDomanda + 1) +
+        " di " +
+        domande.length;
+
+
+
+    document
+        .getElementById("domanda")
+        .innerHTML =
+        domandaCorrente.domanda;
+
+
+
+    const contenitoreRisposte =
+        document.getElementById("risposte");
+
+
+    contenitoreRisposte.innerHTML = "";
+
+
+
+    domandaCorrente.risposte.forEach(
+        function(risposta) {
+
+
+            const bottone =
+                document.createElement("button");
+
+
+            bottone.classList.add(
+                "btn-risposta"
+            );
+
+
+            bottone.innerText =
+                risposta;
+
+
+            bottone.onclick =
+                function() {
+
+                    controllaRisposta(
+                        risposta
+                    );
+
+                };
+
+
+            contenitoreRisposte
+                .appendChild(bottone);
+
+        }
+    );
+
+}
+
+
+
+/* =========================
+   CONTROLLA LA RISPOSTA
+   ========================= */
+
+function controllaRisposta(rispostaScelta) {
+
+
+    const domandaCorrente =
+        domande[indiceDomanda];
+
+
+
+    /* RISPOSTA GIUSTA */
+
+    if (
+        rispostaScelta ===
+        domandaCorrente.corretta
+    ) {
+
+
+        punteggio++;
+
+
+        mostraRispostaGiusta(
+            domandaCorrente.lettera
+        );
+
+
+    }
+
+
+
+    /* RISPOSTA SBAGLIATA */
+
+    else if (
+        domandaCorrente.speciale === true
+        &&
+        primaDomandaSbagliata === false
+    ) {
+
+        primaDomandaSbagliata = true;
+        mostraRispostaSbagliataPrimaDomanda();
+
+    }
+
+    /* Tutte le altre risposte sbagliate */
+    else {
+        mostraRispostaSbagliata();
+    }
+
+}
+
+
+
+/* =========================
+   RISPOSTA GIUSTA
+   ========================= */
+
+function mostraRispostaGiusta(lettera) {
+
+
+    const overlay =
+        document.getElementById(
+            "overlayFeedback"
+        );
+
+
+    const giusto =
+        document.getElementById(
+            "feedbackGiusto"
+        );
+
+
+    const sbagliato =
+        document.getElementById(
+            "feedbackSbagliato"
+        );
+
+
+
+    document
+        .getElementById("letteraGigante")
+        .innerText =
+        lettera;
+
+
+
+    sbagliato
+        .classList
+        .add("nascosto");
+
+
+    giusto
+        .classList
+        .remove("nascosto");
+
+
+    overlay.style.display =
+        "flex";
+
+
+
+    /* Mostra la lettera per 1,5 secondi */
+
+    setTimeout(
+        function() {
+
+
+            overlay.style.display =
+                "none";
+
+
+            giusto
+                .classList
+                .add("nascosto");
+
+
+            indiceDomanda++;
+
+
+
+            /* SE CI SONO ALTRE DOMANDE
+               PASSA ALLA SUCCESSIVA */
+
+            if (
+                indiceDomanda <
+                domande.length
+            ) {
+
+
+                mostraDomanda();
+
+
+            }
+
+
+            /* SE NON CI SONO ALTRE DOMANDE
+               NON MOSTRA NESSUNA SCRITTA */
+
+            else {
+
+
+                document
+                    .getElementById("schermataGioco")
+                    .classList
+                    .add("nascosto");
+
+
+            }
+
+
+        },
+
+        1500
+    );
+
+}
+
+
+
+/* =========================
+   RISPOSTA SBAGLIATA
+   ========================= */
+
+function mostraRispostaSbagliataPrimaDomanda() {
+
+
+    const overlay =
+        document.getElementById(
+            "overlayFeedback"
+        );
+
+
+    const giusto =
+        document.getElementById(
+            "feedbackGiusto"
+        );
+
+
+    const sbagliato =
+        document.getElementById(
+            "feedbackSbagliato"
+        );
+
+
+    const audio =
+        document.getElementById(
+            "audioNope"
+        );
+
+    const immagine =
+        document.getElementById("immagineNo");
+
+    // Sceglie ogni volta una foto casuale
+    const numeroCasuale =
+        Math.floor(Math.random() * immaginiNo.length);
+
+    immagine.src =
+        immaginiNo[numeroCasuale];
+
+
+
+    giusto
+        .classList
+        .add("nascosto");
+
+
+    sbagliato
+        .classList
+        .remove("nascosto");
+
+
+    overlay.style.display =
+        "flex";
+
+
+
+    /* Abbassa la musica di sottofondo e fa partire il NOPE */
+    const musica = document.getElementById("musicaSottofondo");
+    musica.volume = 0.04;
+
+    audio.currentTime = 0;
+    audio.play().catch(function() {
+        console.log("Impossibile riprodurre nope.mp3");
+    });
+
+
+
+    /* DOPO 1,7 SECONDI TORNA ALLA DOMANDA */
+
+    setTimeout(
+        function() {
+
+
+            overlay.style.display =
+                "none";
+
+
+            sbagliato
+                .classList
+                .add("nascosto");
+
+
+            // Riporta la musica al volume normale
+            musica.volume = 0.20;
+
+            secondaVersioneDomanda();
+
+
+        },
+
+        1700
+    );
+
+}
+
+
+
+/* =========================
+   RISPOSTA SBAGLIATA - DOMANDE NORMALI
+   ========================= */
+
+function mostraRispostaSbagliata() {
+
+    const overlay = document.getElementById("overlayFeedback");
+    const giusto = document.getElementById("feedbackGiusto");
+    const sbagliato = document.getElementById("feedbackSbagliato");
+    const audio = document.getElementById("audioNope");
+    const musica = document.getElementById("musicaSottofondo");
+    const immagine = document.getElementById("immagineNo");
+
+    // Sceglie ogni volta una foto casuale
+    const numeroCasuale =
+        Math.floor(Math.random() * immaginiNo.length);
+
+    immagine.src =
+        immaginiNo[numeroCasuale];
+
+    giusto.classList.add("nascosto");
+    sbagliato.classList.remove("nascosto");
+    overlay.style.display = "flex";
+
+    // Abbassa la musica per far sentire bene il meme NOPE
+    musica.volume = 0.04;
+
+    audio.currentTime = 0;
+    audio.play().catch(function() {
+        console.log("Impossibile riprodurre nope.mp3");
+    });
+
+    setTimeout(function() {
+        overlay.style.display = "none";
+        sbagliato.classList.add("nascosto");
+        musica.volume = 0.20;
+
+        // Resta sulla stessa domanda e permette di riprovare
+        mostraDomanda();
+    }, 1700);
+}
+
+
+/* =========================
+   SE HA SBAGLIATO LA PRIMA
+   ========================= */
+
+function secondaVersioneDomanda() {
+
+
+    document
+        .getElementById("domanda")
+        .innerHTML =
+        "Chi è il più bello del gruppo?";
+
+
+
+    const contenitoreRisposte =
+        document.getElementById(
+            "risposte"
+        );
+
+
+    contenitoreRisposte.innerHTML =
+        "";
+
+
+
+    const nuoveRisposte = [
+
+        "Emanuele",
+
+        "Emanuele",
+
+        "Emanuele",
+
+        "Emanuele"
+
+    ];
+
+
+
+    nuoveRisposte.forEach(
+        function(risposta) {
+
+
+            const bottone =
+                document.createElement(
+                    "button"
+                );
+
+
+            bottone.classList.add(
+                "btn-risposta"
+            );
+
+
+            bottone.innerText =
+                risposta;
+
+
+            bottone.onclick =
+                function() {
+
+
+                    controllaRisposta(
+                        "Emanuele"
+                    );
+
+
+                };
+
+
+            contenitoreRisposte
+                .appendChild(bottone);
+
+
+        }
+    );
+
+}
+
+
+</script>
+
+
+</body>
+
+</html>
