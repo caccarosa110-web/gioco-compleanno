@@ -180,44 +180,6 @@
         }
 
 
-        /* FOTO FINALE A TUTTO SCHERMO */
-
-        #schermataLibro {
-
-            display: none;
-
-            position: fixed;
-
-            inset: 0;
-
-            width: 100vw;
-
-            height: 100vh;
-
-            background-color: black;
-
-            justify-content: center;
-
-            align-items: center;
-
-            z-index: 2000;
-
-        }
-
-
-        #fotoLibro {
-
-            width: 100vw;
-
-            height: 100vh;
-
-            object-fit: contain;
-
-            display: block;
-
-        }
-
-
     </style>
 
 </head>
@@ -282,7 +244,7 @@
         class="nascosto">
 
         <div id="letteraGigante">
-            G
+            ✓
         </div>
 
     </div>
@@ -309,15 +271,23 @@
 </div>
 
 
+<!-- SCHERMATA FINALE -->
 
-<!-- FOTO FINALE A TUTTO SCHERMO -->
+<div id="schermataVittoria" class="nascosto">
 
-<div id="schermataLibro">
+    <div class="contenitore">
 
-    <img
-        id="fotoLibro"
-        src="img/libro.jpg"
-        alt="Libro">
+        <h1>
+            Hai vinto la letterina :D
+        </h1>
+
+        <button
+            class="btn-principale"
+            onclick="apriLetterina()">
+            APRI LA LETTERINA
+        </button>
+
+    </div>
 
 </div>
 
@@ -706,9 +676,7 @@ function controllaRisposta(rispostaScelta) {
         punteggio++;
 
 
-        mostraRispostaGiusta(
-            domandaCorrente.lettera
-        );
+        mostraRispostaGiusta();
 
 
     }
@@ -741,100 +709,94 @@ function controllaRisposta(rispostaScelta) {
    RISPOSTA GIUSTA
    ========================= */
 
-function mostraRispostaGiusta(lettera) {
-
+function mostraRispostaGiusta() {
 
     const overlay =
-        document.getElementById(
-            "overlayFeedback"
-        );
-
+        document.getElementById("overlayFeedback");
 
     const giusto =
-        document.getElementById(
-            "feedbackGiusto"
-        );
-
+        document.getElementById("feedbackGiusto");
 
     const sbagliato =
-        document.getElementById(
-            "feedbackSbagliato"
-        );
-
+        document.getElementById("feedbackSbagliato");
 
 
     document
         .getElementById("letteraGigante")
         .innerText =
-        lettera;
-
+        "✓";
 
 
     sbagliato
         .classList
         .add("nascosto");
 
-
     giusto
         .classList
         .remove("nascosto");
-
 
     overlay.style.display =
         "flex";
 
 
+    setTimeout(function() {
 
-    /* Mostra la lettera per 1,5 secondi */
+        overlay.style.display =
+            "none";
 
-    setTimeout(
-        function() {
+        giusto
+            .classList
+            .add("nascosto");
 
-
-            overlay.style.display =
-                "none";
-
-
-            giusto
-                .classList
-                .add("nascosto");
+        indiceDomanda++;
 
 
-            indiceDomanda++;
+        if (indiceDomanda < domande.length) {
+
+            mostraDomanda();
+
+        } else {
+
+            mostraVittoria();
+
+        }
+
+    }, 800);
+
+}
 
 
 
-            /* SE CI SONO ALTRE DOMANDE
-               PASSA ALLA SUCCESSIVA */
+function mostraVittoria() {
 
-            if (
-                indiceDomanda <
-                domande.length
-            ) {
-
-
-                mostraDomanda();
+    document
+        .getElementById("schermataGioco")
+        .classList
+        .add("nascosto");
 
 
-            }
+    const musica =
+        document.getElementById("musicaSottofondo");
+
+    musica.pause();
 
 
-            /* SE NON CI SONO ALTRE DOMANDE
-               NON MOSTRA NESSUNA SCRITTA */
-
-            else {
-
-
-                mostraLibroFinale();
+    document
+        .getElementById("schermataVittoria")
+        .classList
+        .remove("nascosto");
 
 
-            }
 
 
-        },
+}
 
-        1500
-    );
+
+
+function apriLetterina() {
+
+    window.location.href =
+        "lettera.html";
 
 }
 
@@ -873,7 +835,6 @@ function mostraRispostaSbagliataPrimaDomanda() {
     const immagine =
         document.getElementById("immagineNo");
 
-    // Sceglie ogni volta una foto casuale
     const numeroCasuale =
         Math.floor(Math.random() * immaginiNo.length);
 
@@ -951,7 +912,6 @@ function mostraRispostaSbagliata() {
     const musica = document.getElementById("musicaSottofondo");
     const immagine = document.getElementById("immagineNo");
 
-    // Sceglie ogni volta una foto casuale
     const numeroCasuale =
         Math.floor(Math.random() * immaginiNo.length);
 
@@ -979,26 +939,6 @@ function mostraRispostaSbagliata() {
         mostraDomanda();
     }, 1700);
 }
-
-
-/* =========================
-   FOTO FINALE
-   ========================= */
-
-function mostraLibroFinale() {
-
-    document
-        .getElementById("schermataGioco")
-        .classList
-        .add("nascosto");
-
-    document
-        .getElementById("schermataLibro")
-        .style.display =
-        "flex";
-
-}
-
 
 
 /* =========================
