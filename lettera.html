@@ -22,7 +22,6 @@
       font-family: Georgia, "Times New Roman", serif;
       overflow-x: hidden;
 
-      /* Evita che una pressione lunga selezioni il testo sul telefono */
       -webkit-user-select: none;
       user-select: none;
       -webkit-touch-callout: none;
@@ -67,7 +66,7 @@
       display: block;
       margin: 24px 0;
       font-family: Arial, sans-serif;
-      font-size: 27px;
+      font-size: 28px;
       line-height: 1.25;
       font-weight: bold;
       text-align: center;
@@ -75,9 +74,11 @@
     }
 
     @keyframes trema {
-      0%   { transform: translateX(-2px); }
-      50%  { transform: translateX(2px); }
-      100% { transform: translateX(-2px); }
+      0%   { transform: translateX(-3px) rotate(-0.3deg); }
+      25%  { transform: translateX(2px) rotate(0.2deg); }
+      50%  { transform: translateX(3px) rotate(-0.2deg); }
+      75%  { transform: translateX(-2px) rotate(0.3deg); }
+      100% { transform: translateX(-3px) rotate(-0.3deg); }
     }
 
     /* =========================
@@ -120,25 +121,28 @@
     #crawl {
       position: absolute;
       left: 50%;
-      width: min(88vw, 760px);
+      width: min(90vw, 820px);
       transform: translateX(-50%) rotateX(22deg);
       transform-origin: 50% 100%;
       color: #ffe81f;
       text-align: center;
       font-weight: bold;
-      font-size: clamp(24px, 5.5vw, 43px);
-      line-height: 1.45;
+
+      /* NOMI PIÙ GRANDI */
+      font-size: clamp(32px, 7vw, 58px);
+
+      line-height: 1.42;
       letter-spacing: 1px;
       animation: salitaTitoli 72s linear forwards;
     }
 
     #crawl h2 {
-      font-size: 1em;
+      font-size: 1.05em;
       margin: 0 0 1.5em;
     }
 
     .firma {
-      margin: 0.55em 0;
+      margin: 0.5em 0;
     }
 
     .separatore {
@@ -148,7 +152,7 @@
 
     @keyframes salitaTitoli {
       from { top: 100vh; }
-      to   { top: -9000px; }
+      to   { top: -10500px; }
     }
 
     /* =========================
@@ -215,7 +219,11 @@
       }
 
       .panico {
-        font-size: 24px;
+        font-size: 25px;
+      }
+
+      #crawl {
+        font-size: clamp(34px, 8vw, 56px);
       }
     }
   </style>
@@ -265,35 +273,79 @@
 let accelerato = false;
 let audioSbloccato = false;
 
+/*
+  Quando compare il testo "ODDIO..." questa variabile diventa true.
+  Il testo resta lì e il resto della lettera NON continua
+  finché non viene toccato lo schermo.
+*/
+let inAttesaDopoPanico = false;
+
+
 function attivaAccelerazione() {
-    accelerato = true;
 
     /*
-      Questo tocco prova anche a "sbloccare" l'audio sui browser mobili,
-      così sarà più facile far partire starwars.mp3 alla fine.
+      Se siamo fermi sulla frase di panico, questo tocco serve
+      a far ripartire la lettera.
+    */
+    if (inAttesaDopoPanico) {
+
+        inAttesaDopoPanico = false;
+
+        const panico =
+            document.querySelector(".panico");
+
+        if (panico) {
+            panico.style.animation = "none";
+        }
+
+        setTimeout(scriviParte, 180);
+
+        return;
+    }
+
+
+    accelerato = true;
+
+
+    /*
+      Prova anche a sbloccare l'audio sui browser mobili,
+      così starwars.mp3 avrà più probabilità di partire alla fine.
     */
     if (!audioSbloccato) {
-        const musica = document.getElementById("musicaStarWars");
+
+        const musica =
+            document.getElementById("musicaStarWars");
 
         musica.volume = 0;
-        const tentativo = musica.play();
+
+        const tentativo =
+            musica.play();
 
         if (tentativo !== undefined) {
-            tentativo.then(function() {
-                musica.pause();
-                musica.currentTime = 0;
-                musica.volume = 0.55;
-                audioSbloccato = true;
-            }).catch(function() {
-                musica.volume = 0.55;
-            });
+
+            tentativo
+                .then(function() {
+
+                    musica.pause();
+                    musica.currentTime = 0;
+                    musica.volume = 0.55;
+                    audioSbloccato = true;
+
+                })
+                .catch(function() {
+
+                    musica.volume = 0.55;
+
+                });
         }
     }
 }
 
+
 function disattivaAccelerazione() {
     accelerato = false;
 }
+
 
 /* Funziona sia col dito sia col mouse */
 document.addEventListener("pointerdown", attivaAccelerazione);
@@ -336,8 +388,7 @@ pausa: 1200
 {
 testo:
 `ODDIO MI STA METTENDO LE MANI ADDOSSO, AIUTO!`,
-speciale: true,
-pausa: 2500
+speciale: true
 },
 
 {
@@ -366,8 +417,12 @@ pausa: 1800
 ];
 
 
-const contenitore = document.getElementById("lettera");
-const cursore = document.getElementById("cursore");
+const contenitore =
+    document.getElementById("lettera");
+
+const cursore =
+    document.getElementById("cursore");
+
 let parteAttuale = 0;
 
 
@@ -378,48 +433,81 @@ let parteAttuale = 0;
 function scriviParte() {
 
     if (parteAttuale >= parti.length) {
+
         cursore.style.display = "none";
-        setTimeout(iniziaTitoliFinali, 1200);
+
+        setTimeout(
+            iniziaTitoliFinali,
+            1200
+        );
+
         return;
     }
 
-    const parte = parti[parteAttuale];
+
+    const parte =
+        parti[parteAttuale];
 
 
-    /* FRASE SPECIALE */
+    /* =========================
+       FRASE SPECIALE
+       ========================= */
 
     if (parte.speciale) {
 
-        const elemento = document.createElement("span");
+        const elemento =
+            document.createElement("span");
 
         elemento.classList.add("panico");
-        elemento.innerText = parte.testo;
+
+        elemento.innerText =
+            parte.testo;
+
         contenitore.appendChild(elemento);
 
         parteAttuale++;
+
+        cursore.style.display = "none";
+
 
         window.scrollTo({
             top: document.body.scrollHeight,
             behavior: "smooth"
         });
 
-        setTimeout(scriviParte, parte.pausa);
+
+        /*
+          IMPORTANTE:
+          NON parte nessun timer.
+          Rimane bloccato qui finché non si tocca lo schermo.
+        */
+        inAttesaDopoPanico = true;
+
         return;
     }
 
 
-    /* TESTO NORMALE */
+    /* =========================
+       TESTO NORMALE
+       ========================= */
+
+    cursore.style.display = "inline-block";
 
     let posizione = 0;
+
 
     function scriviCarattere() {
 
         if (posizione < parte.testo.length) {
 
-            const carattere = parte.testo.charAt(posizione);
+            const carattere =
+                parte.testo.charAt(posizione);
 
-            contenitore.textContent += carattere;
+            contenitore.textContent +=
+                carattere;
+
             posizione++;
+
 
             window.scrollTo({
                 top: document.body.scrollHeight,
@@ -429,16 +517,18 @@ function scriviParte() {
 
             /*
               Normale: 50 ms per carattere.
-              Tenendo premuto: circa 10 ms per carattere.
+              Tenendo premuto: circa 10 ms.
             */
-            let attesa = accelerato ? 10 : parte.velocita;
+            let attesa =
+                accelerato ? 10 : parte.velocita;
 
 
-            /* Pause di punteggiatura ridotte quando tiene premuto */
+            /* Pause naturali */
 
             if (carattere === ",") {
                 attesa += accelerato ? 20 : 100;
             }
+
 
             if (
                 carattere === "." ||
@@ -448,26 +538,35 @@ function scriviParte() {
                 attesa += accelerato ? 40 : 220;
             }
 
+
             if (carattere === "\n") {
                 attesa += accelerato ? 20 : 120;
             }
 
 
-            setTimeout(scriviCarattere, attesa);
+            setTimeout(
+                scriviCarattere,
+                attesa
+            );
 
-        } else {
+        }
+
+        else {
 
             parteAttuale++;
 
-            /*
-              Anche la pausa fra i blocchi si accorcia se sta tenendo premuto.
-            */
             const pausaEffettiva =
-                accelerato ? Math.min(parte.pausa, 250) : parte.pausa;
+                accelerato
+                    ? Math.min(parte.pausa, 250)
+                    : parte.pausa;
 
-            setTimeout(scriviParte, pausaEffettiva);
+            setTimeout(
+                scriviParte,
+                pausaEffettiva
+            );
         }
     }
+
 
     scriviCarattere();
 }
@@ -547,20 +646,30 @@ const politici = [
 
 function iniziaTitoliFinali() {
 
-    document.getElementById("paginaLettera").style.display = "none";
+    document
+        .getElementById("paginaLettera")
+        .style.display =
+        "none";
 
-    const titoli = document.getElementById("titoliFinali");
-    titoli.style.display = "block";
+
+    const titoli =
+        document.getElementById("titoliFinali");
+
+    titoli.style.display =
+        "block";
 
 
     const politiciCasuali =
-        [...politici].sort(() => Math.random() - 0.5);
+        [...politici].sort(
+            () => Math.random() - 0.5
+        );
 
 
     const lista =
         document.getElementById("listaFirme");
 
-    lista.innerHTML = "";
+    lista.innerHTML =
+        "";
 
 
     /* Prima gli amici */
@@ -570,10 +679,16 @@ function iniziaTitoliFinali() {
         const elemento =
             document.createElement("div");
 
-        elemento.className = "firma";
-        elemento.innerText = nome;
+        elemento.className =
+            "firma";
 
-        lista.appendChild(elemento);
+        elemento.innerText =
+            nome;
+
+        lista.appendChild(
+            elemento
+        );
+
     });
 
 
@@ -582,10 +697,15 @@ function iniziaTitoliFinali() {
     const separatore =
         document.createElement("div");
 
-    separatore.className = "separatore";
-    separatore.innerText = "⋆ ⋆ ⋆";
+    separatore.className =
+        "separatore";
 
-    lista.appendChild(separatore);
+    separatore.innerText =
+        "⋆ ⋆ ⋆";
+
+    lista.appendChild(
+        separatore
+    );
 
 
     /* Poi i politici */
@@ -595,14 +715,20 @@ function iniziaTitoliFinali() {
         const elemento =
             document.createElement("div");
 
-        elemento.className = "firma";
-        elemento.innerText = nome;
+        elemento.className =
+            "firma";
 
-        lista.appendChild(elemento);
+        elemento.innerText =
+            nome;
+
+        lista.appendChild(
+            elemento
+        );
+
     });
 
 
-    /* Fa partire la musica */
+    /* Musica */
 
     const musica =
         document.getElementById("musicaStarWars");
@@ -610,11 +736,14 @@ function iniziaTitoliFinali() {
     musica.currentTime = 0;
     musica.volume = 0.55;
 
+
     musica.play().catch(function() {
 
         document
             .getElementById("avviaMusica")
-            .style.display = "block";
+            .style.display =
+            "block";
+
     });
 
 
@@ -634,9 +763,11 @@ function avviaMusicaManuale() {
 
     musica.play();
 
+
     document
         .getElementById("avviaMusica")
-        .style.display = "none";
+        .style.display =
+        "none";
 }
 
 
@@ -648,15 +779,20 @@ function mostraFinaleAssurdo() {
 
     document
         .getElementById("titoliFinali")
-        .style.display = "none";
+        .style.display =
+        "none";
+
 
     document
         .getElementById("avviaMusica")
-        .style.display = "none";
+        .style.display =
+        "none";
+
 
     document
         .getElementById("finaleAssurdo")
-        .style.display = "flex";
+        .style.display =
+        "flex";
 }
 
 
