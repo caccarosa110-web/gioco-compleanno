@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lettera</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      padding: 24px 16px;
+      background: #111;
+      font-family: Georgia, "Times New Roman", serif;
+      overflow-x: hidden;
+
+      /* Evita che una pressione lunga selezioni il testo sul telefono */
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    /* =========================
+       LETTERA
+       ========================= */
+
+    .pagina {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      background: #f4ecd8;
+      color: #222;
+      padding: 34px 24px;
+      border-radius: 18px;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.35);
+    }
+
+    #lettera {
+      font-size: 19px;
+      line-height: 1.75;
+      white-space: pre-wrap;
+    }
+
+    #cursore {
+      display: inline-block;
+      width: 2px;
+      height: 22px;
+      background: #222;
+      vertical-align: middle;
+      animation: lampeggia 0.7s infinite;
+    }
+
+    @keyframes lampeggia {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    .panico {
+      display: block;
+      margin: 24px 0;
+      font-family: Arial, sans-serif;
+      font-size: 27px;
+      line-height: 1.25;
+      font-weight: bold;
+      text-align: center;
+      animation: trema 0.12s infinite;
+    }
+
+    @keyframes trema {
+      0%   { transform: translateX(-2px); }
+      50%  { transform: translateX(2px); }
+      100% { transform: translateX(-2px); }
+    }
+
+    /* =========================
+       TITOLI FINALI
+       ========================= */
+
+    #titoliFinali {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #000;
+      overflow: hidden;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    #stelle {
+      position: absolute;
+      inset: 0;
+      opacity: 0.75;
+      background-image:
+        radial-gradient(circle, rgba(255,255,255,.95) 1px, transparent 1.5px),
+        radial-gradient(circle, rgba(255,255,255,.75) 1px, transparent 1.5px),
+        radial-gradient(circle, rgba(255,255,255,.6) 1px, transparent 1.5px);
+      background-size: 83px 83px, 127px 127px, 173px 173px;
+      background-position: 0 0, 25px 40px, 70px 10px;
+      pointer-events: none;
+    }
+
+    .crawl-scena {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 100%;
+      overflow: hidden;
+      perspective: 360px;
+    }
+
+    #crawl {
+      position: absolute;
+      left: 50%;
+      width: min(88vw, 760px);
+      transform: translateX(-50%) rotateX(22deg);
+      transform-origin: 50% 100%;
+      color: #ffe81f;
+      text-align: center;
+      font-weight: bold;
+      font-size: clamp(24px, 5.5vw, 43px);
+      line-height: 1.45;
+      letter-spacing: 1px;
+      animation: salitaTitoli 72s linear forwards;
+    }
+
+    #crawl h2 {
+      font-size: 1em;
+      margin: 0 0 1.5em;
+    }
+
+    .firma {
+      margin: 0.55em 0;
+    }
+
+    .separatore {
+      margin: 1.6em 0;
+      opacity: .8;
+    }
+
+    @keyframes salitaTitoli {
+      from { top: 100vh; }
+      to   { top: -9000px; }
+    }
+
+    /* =========================
+       FINALE: GORILLA + ENZO
+       ========================= */
+
+    #finaleAssurdo {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 12000;
+      background: #000;
+      padding: 18px;
+      overflow-y: auto;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    #finaleAssurdo img {
+      width: min(92vw, 520px);
+      max-height: 42vh;
+      object-fit: contain;
+      border-radius: 18px;
+      display: block;
+    }
+
+    /* =========================
+       FALLBACK AUDIO
+       ========================= */
+
+    #avviaMusica {
+      display: none;
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      z-index: 20000;
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 20px;
+      font-size: 16px;
+      font-weight: bold;
+      background: #ffe81f;
+      color: #111;
+      cursor: pointer;
+      box-shadow: 0 8px 30px rgba(0,0,0,.45);
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 16px 10px;
+      }
+
+      .pagina {
+        padding: 28px 20px;
+        border-radius: 14px;
+      }
+
+      #lettera {
+        font-size: 18px;
+        line-height: 1.7;
+      }
+
+      .panico {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- LETTERA -->
+  <main class="pagina" id="paginaLettera">
+    <div id="lettera"></div>
+    <span id="cursore"></span>
+  </main>
+
+  <!-- MUSICA TITOLI -->
+  <audio id="musicaStarWars" src="audio/starwars.mp3" preload="auto"></audio>
+
+  <!-- TITOLI -->
+  <section id="titoliFinali">
+    <div id="stelle"></div>
+
+    <div class="crawl-scena">
+      <div id="crawl">
+        <h2>I tuoi amici:</h2>
+        <div id="listaFirme"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GORILLA + ENZO FLAMINGO -->
+  <section id="finaleAssurdo">
+    <img src="img/gorilla.jpg" alt="Gorilla">
+    <img src="img/enzo-flamingo.jpg" alt="Enzo Flamingo">
+  </section>
+
+  <!-- Compare solo se il telefono blocca la musica -->
+  <button id="avviaMusica" onclick="avviaMusicaManuale()">
+    ▶ Avvia musica
+  </button>
+
+
+<script>
+
+/* ============================================================
+   PRESSIONE LUNGA = TESTO PIÙ VELOCE
+   ============================================================ */
+
+let accelerato = false;
+let audioSbloccato = false;
+
+function attivaAccelerazione() {
+    accelerato = true;
+
+    /*
+      Questo tocco prova anche a "sbloccare" l'audio sui browser mobili,
+      così sarà più facile far partire starwars.mp3 alla fine.
+    */
+    if (!audioSbloccato) {
+        const musica = document.getElementById("musicaStarWars");
+
+        musica.volume = 0;
+        const tentativo = musica.play();
+
+        if (tentativo !== undefined) {
+            tentativo.then(function() {
+                musica.pause();
+                musica.currentTime = 0;
+                musica.volume = 0.55;
+                audioSbloccato = true;
+            }).catch(function() {
+                musica.volume = 0.55;
+            });
+        }
+    }
+}
+
+function disattivaAccelerazione() {
+    accelerato = false;
+}
+
+/* Funziona sia col dito sia col mouse */
+document.addEventListener("pointerdown", attivaAccelerazione);
+document.addEventListener("pointerup", disattivaAccelerazione);
+document.addEventListener("pointercancel", disattivaAccelerazione);
+document.addEventListener("pointerleave", disattivaAccelerazione);
+
+
+/* ============================================================
+   LETTERA
+   ============================================================ */
+
+const parti = [
+
+{
+testo:
+`Caro Giacomo,
+
+Con grande sorpresa di tutti quest'anno passa a me il compito dell'emanuense sotto dettatura di Matteo Salemi.
+
+In primis ci teneva stranamente a ricordarti che non mi avevi fatto partecipare alla tua proclamazione di laurea, ma non porto rancore.
+
+Ci troviamo per festeggiare il fantasmagorico compleanno di Jack.
+
+Jack, i tuoi capelli ricci mi ricordano il moto sinuoso delle onde che si sfrangono sugli scogli estivi, luogo di ritrovo di giovani coppie che coronano i loro primi amori.
+
+La tua pelle è pallida, frutto di studio e di notti dedicate alla cura dello spirito ancora prima che della carne.
+
+I tuoi occhi, profondi e che nascondono l'universo, sono capaci di rendere felice chiunque con un solo sguardo...
+
+Noto un rigonfiamento nei pantaloni di Mattex.
+
+Mi chiedo se sia il caso di continuare ma, un po' intimorito, continuo a scrivere non staccando gli occhi dalla tastiera neanche quando inizia a slacciarsi la cintura.
+
+`,
+velocita: 50,
+pausa: 1200
+},
+
+{
+testo:
+`ODDIO MI STA METTENDO LE MANI ADDOSSO, AIUTO!`,
+speciale: true,
+pausa: 2500
+},
+
+{
+testo:
+`
+
+Non so se abbandonarmi al mio istinto primordiale o se combatterlo, lascio agli ascoltatori la risposta.
+
+Riprendo a scrivere, particolarmente scosso.
+
+Jack, sappi che la Juventus assaporerà nuove gioie in ambito sportivo e l'Alleanza Verdi e Sinistra vincerà le elezioni.
+
+Del resto, compiere gli anni non significa semplicemente aggiungere un numero alla propria età, ma sottrarre progressivamente al futuro ciò che abbiamo già consegnato al passato. E se è vero che il tempo passa per tutti, è altrettanto vero che non tutti passano dignitosamente attraverso il tempo.
+
+Come ci insegna l'inesorabile dialettica del divenire, ogni compleanno rappresenta simultaneamente il superamento dell'io precedente e l'affermazione di un nuovo sé, identico al precedente ma con maggiore probabilità di mal di schiena. Il tempo, pertanto, non va concepito come una linea, bensì come una spirale: torniamo ogni anno nello stesso punto, ma progressivamente più vecchi e con meno capelli.
+
+Si dice inoltre che la maturità arrivi con gli anni. È un'affermazione affascinante, rassicurante e, osservando te, evidentemente priva di qualsiasi fondamento scientifico.
+
+Ricorda sempre che l'età è soltanto un numero. Un numero crescente, irreversibile e statisticamente correlato al progressivo deterioramento dell'organismo, ma pur sempre un numero.
+
+Si conclude rinnovando i migliori auguri al nostro carissimo ometto :D`,
+velocita: 50,
+pausa: 1800
+}
+
+];
+
+
+const contenitore = document.getElementById("lettera");
+const cursore = document.getElementById("cursore");
+let parteAttuale = 0;
+
+
+/* ============================================================
+   SCRITTURA LETTERA
+   ============================================================ */
+
+function scriviParte() {
+
+    if (parteAttuale >= parti.length) {
+        cursore.style.display = "none";
+        setTimeout(iniziaTitoliFinali, 1200);
+        return;
+    }
+
+    const parte = parti[parteAttuale];
+
+
+    /* FRASE SPECIALE */
+
+    if (parte.speciale) {
+
+        const elemento = document.createElement("span");
+
+        elemento.classList.add("panico");
+        elemento.innerText = parte.testo;
+        contenitore.appendChild(elemento);
+
+        parteAttuale++;
+
+        window.scrollTo({
+            top: document.body.scrollHeight,
+            behavior: "smooth"
+        });
+
+        setTimeout(scriviParte, parte.pausa);
+        return;
+    }
+
+
+    /* TESTO NORMALE */
+
+    let posizione = 0;
+
+    function scriviCarattere() {
+
+        if (posizione < parte.testo.length) {
+
+            const carattere = parte.testo.charAt(posizione);
+
+            contenitore.textContent += carattere;
+            posizione++;
+
+            window.scrollTo({
+                top: document.body.scrollHeight,
+                behavior: "smooth"
+            });
+
+
+            /*
+              Normale: 50 ms per carattere.
+              Tenendo premuto: circa 10 ms per carattere.
+            */
+            let attesa = accelerato ? 10 : parte.velocita;
+
+
+            /* Pause di punteggiatura ridotte quando tiene premuto */
+
+            if (carattere === ",") {
+                attesa += accelerato ? 20 : 100;
+            }
+
+            if (
+                carattere === "." ||
+                carattere === "!" ||
+                carattere === "?"
+            ) {
+                attesa += accelerato ? 40 : 220;
+            }
+
+            if (carattere === "\n") {
+                attesa += accelerato ? 20 : 120;
+            }
+
+
+            setTimeout(scriviCarattere, attesa);
+
+        } else {
+
+            parteAttuale++;
+
+            /*
+              Anche la pausa fra i blocchi si accorcia se sta tenendo premuto.
+            */
+            const pausaEffettiva =
+                accelerato ? Math.min(parte.pausa, 250) : parte.pausa;
+
+            setTimeout(scriviParte, pausaEffettiva);
+        }
+    }
+
+    scriviCarattere();
+}
+
+
+/* ============================================================
+   FIRME
+   ============================================================ */
+
+const amici = [
+    "Emanuele",
+    "Simone",
+    "Chiara",
+    "Andrea",
+    "Matteo",
+    "Mattex"
+];
+
+
+const politici = [
+    "Giulio Andreotti",
+    "Sandro Pertini",
+    "Aldo Moro",
+    "Enrico Berlinguer",
+    "Bettino Craxi",
+    "Alcide De Gasperi",
+    "Palmiro Togliatti",
+    "Francesco Cossiga",
+    "Oscar Luigi Scalfaro",
+    "Amintore Fanfani",
+    "Ciriaco De Mita",
+    "Giovanni Spadolini",
+    "Marco Pannella",
+    "Emma Bonino",
+    "Umberto Bossi",
+    "Gianfranco Fini",
+    "Fausto Bertinotti",
+    "Walter Veltroni",
+    "Massimo D'Alema",
+    "Pier Luigi Bersani",
+    "Romano Prodi",
+    "Mario Monti",
+    "Matteo Renzi",
+    "Giuseppe Conte",
+    "Mario Draghi",
+    "Giorgia Meloni",
+    "Matteo Salvini",
+    "Elly Schlein",
+    "Antonio Tajani",
+    "Silvio Berlusconi",
+    "Winston Churchill",
+    "Charles de Gaulle",
+    "Margaret Thatcher",
+    "Tony Blair",
+    "Angela Merkel",
+    "François Mitterrand",
+    "Jacques Chirac",
+    "Emmanuel Macron",
+    "Michail Gorbačëv",
+    "Boris El'cin",
+    "John F. Kennedy",
+    "Richard Nixon",
+    "Ronald Reagan",
+    "George H. W. Bush",
+    "George W. Bush",
+    "Barack Obama",
+    "Joe Biden",
+    "Donald Trump",
+    "Abraham Lincoln",
+    "Franklin D. Roosevelt"
+];
+
+
+/* ============================================================
+   TITOLI FINALI + MUSICA
+   ============================================================ */
+
+function iniziaTitoliFinali() {
+
+    document.getElementById("paginaLettera").style.display = "none";
+
+    const titoli = document.getElementById("titoliFinali");
+    titoli.style.display = "block";
+
+
+    const politiciCasuali =
+        [...politici].sort(() => Math.random() - 0.5);
+
+
+    const lista =
+        document.getElementById("listaFirme");
+
+    lista.innerHTML = "";
+
+
+    /* Prima gli amici */
+
+    amici.forEach(function(nome) {
+
+        const elemento =
+            document.createElement("div");
+
+        elemento.className = "firma";
+        elemento.innerText = nome;
+
+        lista.appendChild(elemento);
+    });
+
+
+    /* Separatore */
+
+    const separatore =
+        document.createElement("div");
+
+    separatore.className = "separatore";
+    separatore.innerText = "⋆ ⋆ ⋆";
+
+    lista.appendChild(separatore);
+
+
+    /* Poi i politici */
+
+    politiciCasuali.forEach(function(nome) {
+
+        const elemento =
+            document.createElement("div");
+
+        elemento.className = "firma";
+        elemento.innerText = nome;
+
+        lista.appendChild(elemento);
+    });
+
+
+    /* Fa partire la musica */
+
+    const musica =
+        document.getElementById("musicaStarWars");
+
+    musica.currentTime = 0;
+    musica.volume = 0.55;
+
+    musica.play().catch(function() {
+
+        document
+            .getElementById("avviaMusica")
+            .style.display = "block";
+    });
+
+
+    /* Dopo i titoli: gorilla + Enzo */
+
+    setTimeout(
+        mostraFinaleAssurdo,
+        72000
+    );
+}
+
+
+function avviaMusicaManuale() {
+
+    const musica =
+        document.getElementById("musicaStarWars");
+
+    musica.play();
+
+    document
+        .getElementById("avviaMusica")
+        .style.display = "none";
+}
+
+
+/* ============================================================
+   GORILLA + ENZO FLAMINGO
+   ============================================================ */
+
+function mostraFinaleAssurdo() {
+
+    document
+        .getElementById("titoliFinali")
+        .style.display = "none";
+
+    document
+        .getElementById("avviaMusica")
+        .style.display = "none";
+
+    document
+        .getElementById("finaleAssurdo")
+        .style.display = "flex";
+}
+
+
+/* ============================================================
+   AVVIO
+   ============================================================ */
+
+scriviParte();
+
+</script>
+
+</body>
+</html>

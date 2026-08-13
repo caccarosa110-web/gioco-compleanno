@@ -180,6 +180,44 @@
         }
 
 
+        /* FOTO FINALE A TUTTO SCHERMO */
+
+        #schermataLibro {
+
+            display: none;
+
+            position: fixed;
+
+            inset: 0;
+
+            width: 100vw;
+
+            height: 100vh;
+
+            background-color: black;
+
+            justify-content: center;
+
+            align-items: center;
+
+            z-index: 2000;
+
+        }
+
+
+        #fotoLibro {
+
+            width: 100vw;
+
+            height: 100vh;
+
+            object-fit: contain;
+
+            display: block;
+
+        }
+
+
     </style>
 
 </head>
@@ -267,6 +305,19 @@
 
     </div>
 
+
+</div>
+
+
+
+<!-- FOTO FINALE A TUTTO SCHERMO -->
+
+<div id="schermataLibro">
+
+    <img
+        id="fotoLibro"
+        src="img/libro.jpg"
+        alt="Libro">
 
 </div>
 
@@ -774,10 +825,7 @@ function mostraRispostaGiusta(lettera) {
             else {
 
 
-                document
-                    .getElementById("schermataGioco")
-                    .classList
-                    .add("nascosto");
+                mostraLibroFinale();
 
 
             }
@@ -931,6 +979,26 @@ function mostraRispostaSbagliata() {
         mostraDomanda();
     }, 1700);
 }
+
+
+/* =========================
+   FOTO FINALE
+   ========================= */
+
+function mostraLibroFinale() {
+
+    document
+        .getElementById("schermataGioco")
+        .classList
+        .add("nascosto");
+
+    document
+        .getElementById("schermataLibro")
+        .style.display =
+        "flex";
+
+}
+
 
 
 /* =========================
